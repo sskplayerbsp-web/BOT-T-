@@ -95,7 +95,11 @@ function startPlayer(config) {
         auth: 'offline',
         version: config.version,
         // 🛑 INCREASE TIMEOUT TO 3 MINUTES TO ALLOW MCSH.GG TO WAKE UP
-        checkTimeoutInterval: 180 * 1000 
+        checkTimeoutInterval: 180 * 1000,
+        // 🔧 关键修复 1：彻底关闭物理模拟
+        // 这阻止 Mineflayer 在登录/配置阶段自动发送位置包，是解决 "Invalid move player packet received" 的根本方法。
+        // 代价是机器人不会自动受到重力/碰撞影响，但对于你的“模拟人类行为”目的，这完全可以接受。
+        physicsEnabled: false 
       });
     } catch (err) {
       console.log(`❌ ${tag} Failed to create instance:`, err.message);
@@ -119,10 +123,16 @@ function startPlayer(config) {
       clearTimeout(connectionTimeout); 
       console.log(`✅ ${tag} spawned and joined the game.`);
       
-      await delay(3000, 4000); 
+      // 🔧 关键修复 2：延长登录前的稳定等待时间
+      // 给服务器充足的时间完成玩家初始化，避免在服务器“站稳”之前发送任何数据包。
+      await delay(7000, 10000); 
 
       console.log(`🔑 ${tag} Attempting /login...`);
       client.chat(`/login ${ACCOUNT_PASSWORD}`);
+
+      // 🔧 关键修复 3：登录后再次等待，确保认证流程完全结束
+      // 这是为了防止 `/login` 触发的服务器端状态变化尚未完成时，就开始移动。
+      await delay(10000, 15000); 
 
       let mcData;
       try {
@@ -131,9 +141,10 @@ function startPlayer(config) {
         mcData = null;
       }
       
+      console.log(`🤖 ${tag} Starting human-like actions loop.`);
       while (client.entity) {
         await performHumanAction(client, mcData);
-        await delay(5000, 12000); 
+        await delay(8000, 18000); // 稍微拉长动作间隔，降低触发反作弊的风险
       }
     });
 
@@ -158,15 +169,15 @@ function startPlayer(config) {
       clearTimeout(connectionTimeout);
       client.removeAllListeners(); 
       
-      // 🛑 NEW: Handle the "Server is starting" kick
+      // 🛑 Handle the "Server is starting" kick
       if (reasonStr.includes('starting') || reasonStr.includes('sleeping')) {
-        console.log(`⏳ ${tag} Server is waking up. Retrying in 45 seconds...`);
-        setTimeout(() => { isConnecting = false; run(); }, 45000); 
+        console.log(`⏳ ${tag} Server is waking up. Retrying in 60 seconds...`); // 稍微延长
+        setTimeout(() => { isConnecting = false; run(); }, 60000); 
       } 
       // Handle Ghost sessions
       else if (reasonStr.includes('already playing') || reasonStr.includes('already connected')) {
-        console.log(`⚠️ ${tag} Kicked: Ghost session detected. Waiting 5 minutes...`);
-        setTimeout(() => { isConnecting = false; run(); }, 300000); 
+        console.log(`⚠️ ${tag} Kicked: Ghost session detected. Waiting 6 minutes...`); // 适当延长，确保旧会话被服务器清理
+        setTimeout(() => { isConnecting = false; run(); }, 360000); 
       } 
       // Normal kicks
       else {
@@ -193,5 +204,6 @@ function startPlayer(config) {
 // ================= START ALL =================
 console.log(`Starting ${SERVERS.length} players...`);
 SERVERS.forEach((server, index) => {
-  setTimeout(() => startPlayer(server), index * 5000);
+  // 错开启动时间，避免同时连接对服务器造成瞬时压力
+  setTimeout(() => startPlayer(server), index * 8000); 
 });
