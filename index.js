@@ -18,10 +18,10 @@ const ACCOUNT_PASSWORD = 'Streamersarenotcoolbeo';
 
 const SERVERS = [
   // Server 1 (Working)
-  { host: 'sleepyempire.levyathan.ch', port: 25565, username: 'Liam_Miller', version: '1.21.1' },
+  { host: 'ana.levyathan.ch', port: 25565, username: 'Liam_Miller', version: '1.21.1' },
   
   // Server 2 (Sleeping server - takes longer to boot)
-  { host: 'gem.fgh.wtf',          port: 25565, username: 'Noah_Davis',  version: '1.21.4' }
+  { host: 'gems.seedloaf.gg',          port: 25565, username: 'Noah_Davis',  version: '1.21.4' }
 ];
 // ==========================================
 
