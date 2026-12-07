@@ -21,7 +21,7 @@ const SERVERS = [
   { host: 'ana.levyathan.ch', port: 25565, username: 'Liam_Miller', version: '1.21.1' },
   
   // Server 2 (Sleeping server - takes longer to boot)
-  { host: 'gems.seedloaf.gg:60530',          port: 25565, username: 'Noah_Davis',  version: '1.21.4' }
+  { host: 'gems.seedloaf.gg',          port: 60530, username: 'Noah_Davis',  version: '1.21.4' }
 ];
 // ==========================================
 
