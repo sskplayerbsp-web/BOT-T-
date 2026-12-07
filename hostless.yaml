@@ -1,11 +1,9 @@
 build:
-  command: "npm install --no-audit --no-fund"
+  command: "npm install"
   system: auto
 
-start_command: "node index.js"
+start_command: "npm start"
 
 scaling:
   min_replicas: 1
   max_replicas: 1
-
-# No health check needed for a worker
